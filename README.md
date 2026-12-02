@@ -7,7 +7,9 @@ Marketplace pluginów Claude Code z moimi skillami.
 | `przeglad-petla` | `/przeglad-petla [low\|medium\|high\|xhigh\|max] [gałąź] [--model=sonnet\|opus\|haiku\|fable\|sesja] [--poziom=sesja] [--effort=low\|medium\|high\|xhigh\|max\|sesja] [--once] [--max-rund=N] [--bez-testow]` | `/code-review` w pętli z weryfikacją zgłoszeń i poprawkami, aż runda nie da nowego ważnego zgłoszenia |
 | `przeglad` | `/przeglad [poziom] [cel] [--model=...] [--effort=...] [--once]` | jednorazowy `/code-review` z wyborem modelu przeglądu, tylko zgłasza |
 | `przeglad` | `/przeglad-fix [poziom] [cel] [--model=...] [--effort=...] [--once] [--bez-testow]` | jeden przegląd z wyborem modelu i od razu poprawki ważnych (bez commita) |
-| `workflow` | `/planhigh [zadanie]` | planowanie w Plan Mode z Opus High; tylko ręcznie |
+| `workflow` | `/planhigh [zadanie]` | planowanie w Plan Mode z Opus High; po zatwierdzeniu planu kończy turę, wdrożenie po „działaj” na modelu sesji; tylko ręcznie |
+
+Orkiestra (`orkiestra`) mieszka teraz w osobnym, prywatnym repo: <https://github.com/kopolot/orkiestra>.
 
 ## Instalacja na komputerze
 

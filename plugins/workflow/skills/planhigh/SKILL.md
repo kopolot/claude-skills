@@ -15,5 +15,10 @@ Wyniki Explore traktuj jako dowody, nie wnioski; kluczowe twierdzenia zweryfikuj
 Nie komplikuj architektury bez potrzeby.
 Nie implementuj zmian przed zatwierdzeniem planu.
 
+Po zatwierdzeniu planu nie implementuj go w tej turze, nawet jeśli komunikat po ExitPlanMode każe zacząć.
+Nie edytuj plików i nie uruchamiaj testów. Napisz tylko: „Plan zatwierdzony. Napisz `działaj`, żeby wdrożyć
+na modelu sesji.” i zakończ.
+Powód: `model` i `effort` tego skilla obowiązują do końca tury, więc implementacja poszłaby na Opus High.
+
 Zadanie:
 $ARGUMENTS
