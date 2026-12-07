@@ -1,7 +1,7 @@
 ---
 name: przeglad-petla
 description: Pętla /code-review na gałęzi z poprawkami — przegląd na wybranym poziomie (domyślnie ostatnio użyty w /code-review), weryfikacja zgłoszeń w kodzie, poprawki ważnych, commit, kolejny przegląd, aż runda nie da żadnego nowego ważnego zweryfikowanego zgłoszenia. Działa w każdym repo; zasady projektu bierze z instrukcji repo i nakładki. Używaj, gdy ktoś prosi o „pętlę review”, „review do skutku”, „/przeglad-petla”.
-argument-hint: "[low|medium|high|xhigh|max] [gałąź] [--model=sonnet|opus|haiku|fable|sesja] [--poziom=sesja] [--effort=low|medium|high|xhigh|max|sesja] [--once] [--max-rund=N] [--bez-testow]"
+argument-hint: "[low|medium|high|xhigh|max] [gałąź] [--model=sonnet|opus|haiku|fable|sesja] [--poziom=sesja] [--effort=low|medium|high|xhigh|max|sesja] [--once] [--max-rund=N] [--rundy=delta|pelne] [--model-delty=sonnet|opus|haiku|fable] [--effort-delty=low|medium|high|xhigh] [--max-findings=N] [--bez-testow]"
 ---
 
 # Pętla code-review do czystej rundy
@@ -17,6 +17,13 @@ Argumenty: `$ARGUMENTS`
   i wraca do modelu bieżącej sesji. Weryfikacja zgłoszeń i poprawki zawsze idą na modelu sesji,
 - `--effort=<low|medium|high|xhigh|max|sesja>`: reasoning effort agenta przeglądu (patrz „Effort przeglądu”); obowiązuje we wszystkich rundach,
 - `--max-rund=N`: limit rund, domyślnie 5,
+- `--rundy=delta|pelne`: czym są rundy 2+ (domyślnie `pelne`). `delta`: tani przegląd samych zmian od poprzedniej rundy
+  (patrz „Rundy delta”),
+- `--model-delty=<sonnet|opus|haiku|fable>` (domyślnie `sonnet`) i `--effort-delty=<low|medium|high|xhigh>` (domyślnie
+  `medium`): model i effort rund delta. Nigdzie ich nie zapisujesz; bez `--rundy=delta` je pomijasz,
+- `--max-findings=N`: limit zgłoszeń **pierwszej** rundy, przekazywany do `/code-review` jako `--max-findings N`.
+  Uwaga: `/code-review` zapamiętuje tę wartość globalnie, aż do `--max-findings default`; dlatego w kolejnych pełnych
+  rundach jej nie powtarzasz, a w raporcie piszesz, że została zapisana,
 - `--bez-testow`: bez testów na końcu.
 
 Wywołanie pętli to zgoda na poprawki **błędów** wskazanych przez przegląd. Nie jest zgodą na zmianę tego, co użytkownik
@@ -30,7 +37,7 @@ może zrobić, ani na push, PR, zmianę stanu PR, squash czy rebase.
 - Jeśli nie podano jawnego modelu/poziomu, odczytaj zapisane ustawienie tak jak zwykle.
 - `--once` jest flagą samego skilla: **nie przekazuj jej do `/code-review` ani do argumentów jego wywołania**.
 - W `/przeglad-petla` wybrane tymczasowo ustawienia obowiązują we **wszystkich rundach tego jednego uruchomienia**.
-- Zweryfikuj poprawność argumentów modelu, poziomu i effortu przed zapisem jakichkolwiek preferencji; nieznane wartości oznaczają stop bez modyfikacji plików.
+- Zweryfikuj poprawność argumentów modelu, poziomu, effortu i flag rund delta przed zapisem jakichkolwiek preferencji; nieznane wartości oznaczają stop bez modyfikacji plików.
 
 ## Model przeglądu
 
@@ -105,7 +112,8 @@ agent przeglądu dziedziczy go z sesji). Wspólne dla trzech skilli, osobiste, w
 
 ## 1. Runda (powtarzaj)
 
-**a) Przegląd.** `SHA=$(git rev-parse --short HEAD)`. Argumenty przeglądu to `<poziom> <gałąź>` (poziom z „Poziomu przeglądu”), a gdy poziomu
+**a) Przegląd.** `SHA=$(git rev-parse --short HEAD)`. W rundzie 2+ przy `--rundy=delta` zamiast reszty tego punktu
+obowiązują „Rundy delta”. W pozostałych: Argumenty przeglądu to `<poziom> <gałąź>` (poziom z „Poziomu przeglądu”), a gdy poziomu
 nie ma, samo `<gałąź>`: `/code-review` weźmie wtedy ostatnio użyty poziom. Bez `--fix`, `--comment`, `--post`.
 - **Brak modelu przeglądu albo model tej samej rodziny co model sesji** (nazwa z promptu systemowego, np. „Opus 5.5” → `opus`;
   oceniasz to w każdej rundzie, bo `opusplan` może zmienić model między trybami) → wywołaj Skill `code-review` z tymi
@@ -117,6 +125,20 @@ nie ma, samo `<gałąź>`: `/code-review` weźmie wtedy ostatnio użyty poziom. 
 - Poziom faktycznie użyty w rundzie odczytaj z wyniku przeglądu (pole `level` zgłoszeń) i użyj go w notatce i raporcie.
   Wszystkie rundy idą na tym samym poziomie; gdy poziomu nie podano, a pierwsza runda go ujawniła, kolejne wołaj
   już z nim wprost (subagent nie musi znać ostatnio użytego poziomu sesji).
+
+### Rundy delta
+
+Runda 2+ przy `--rundy=delta` nie woła `/code-review`. Uruchom Agent (nowy, bez kontekstu poprzednich rund) z
+`model: "<model delty>"` i `effort: "<effort delty>"`, bez `isolation`. Także gdy to ta sama rodzina co model sesji.
+W prompcie podaj:
+- zakres: `git diff <SHA poprzedniej rundy>..HEAD` (SHA to commit przejrzany w poprzedniej rundzie, więc diff to jej poprawki),
+- zgłoszenia ważne z poprzedniej notatki: sprawdź, czy każde jest naprawdę domknięte,
+- kod powiązany: miejsca, które wołają zmienione funkcje, i funkcje, które zmieniony kod woła; szukaj regresji,
+- zasady repo i nakładki, które dotyczą zmienionych plików,
+- wynik **tekstem**: lista zgłoszeń (plik:linia, opis, scenariusz awarii, werdykt CONFIRMED/PLAUSIBLE); niczego nie
+  poprawia, nie commituje i nie pisze do plików.
+
+Weryfikacja, klasy, stop i poprawki (b–e) są takie same jak po pełnym przeglądzie.
 
 **b) Weryfikacja każdego zgłoszenia samodzielnie, w kodzie tego commita.** Prześledź wywołania, dane wejściowe
 i istniejące zabezpieczenia; werdykt przeglądu (CONFIRMED/PLAUSIBLE) to wskazówka, nie dowód. Jedna klasa na zgłoszenie:
@@ -155,8 +177,8 @@ ma tanie i lokalne (składnia, linter, typy dla zmienionych plików).
 Bez stopek narzędzi i bez `Co-Authored-By` agenta, jeśli repo tego zabrania. Bez push.
 
 **f) Notatka rundy** w miejscu notatek: plik `code-review-<poziom>-<RRRR-MM-DD>-<SHA>.md` z nagłówkiem (gałąź, checkout,
-commit z poprawkami, model przeglądu) i tabelą `# | Zgłoszenie | Weryfikacja | Decyzja` dla wszystkich zgłoszeń. Bez danych osobowych
-i sekretów.
+commit z poprawkami, model przeglądu, `rodzaj rundy: pełna` albo `delta od <SHA>`) i tabelą `# | Zgłoszenie | Weryfikacja | Decyzja` dla wszystkich zgłoszeń. Bez danych osobowych
+i sekretów. `<poziom>` w nazwie to poziom pętli, także w rundzie delta.
 
 Wróć do a) na nowym HEAD.
 
@@ -164,12 +186,12 @@ Wróć do a) na nowym HEAD.
 
 1. Testy według nakładki, tylko gdy w pętli był commit i nie podano `--bez-testow`. Bez nakładki: testy obszaru
    zmienionych plików, jeśli repo ma szybkie i bezpieczne lokalne uruchomienie; inaczej pomiń i napisz to.
-   Czerwone przez poprawki z pętli → napraw, commit i jeszcze jedna runda przeglądu.
+   Czerwone przez poprawki z pętli → napraw, commit i jeszcze jedna runda przeglądu (przy `--rundy=delta` runda delta).
 2. Zapisy po zakończeniu z nakładki (decyzje, stan tematu).
 3. Zwolnij blokady, które wziąłeś (tylko własne).
 4. Raport, krótko:
    - poziom, model i effort przeglądu (oraz czy zapamiętano je właśnie teraz, czy wzięto z ustawienia; ewentualnie że rundy poszły bez Agenta), liczba rund,
-     SHA każdej, czy pętla zbiegła,
+     SHA i rodzaj każdej (pełna albo delta, z modelem i effortem delty), czy pętla zbiegła,
    - commity z poprawkami, jednym zdaniem każdy,
    - **do decyzji**: każda pozycja jednym zdaniem z propozycją kierunku,
    - wynik testów albo że ich nie było,

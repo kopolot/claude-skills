@@ -4,7 +4,7 @@ Marketplace pluginów Claude Code z moimi skillami.
 
 | Plugin | Polecenie | Co robi |
 |---|---|---|
-| `przeglad-petla` | `/przeglad-petla [low\|medium\|high\|xhigh\|max] [gałąź] [--model=sonnet\|opus\|haiku\|fable\|sesja] [--poziom=sesja] [--effort=low\|medium\|high\|xhigh\|max\|sesja] [--once] [--max-rund=N] [--bez-testow]` | `/code-review` w pętli z weryfikacją zgłoszeń i poprawkami, aż runda nie da nowego ważnego zgłoszenia |
+| `przeglad-petla` | `/przeglad-petla [low\|medium\|high\|xhigh\|max] [gałąź] [--model=sonnet\|opus\|haiku\|fable\|sesja] [--poziom=sesja] [--effort=low\|medium\|high\|xhigh\|max\|sesja] [--once] [--max-rund=N] [--rundy=delta\|pelne] [--model-delty=…] [--effort-delty=…] [--max-findings=N] [--bez-testow]` | `/code-review` w pętli z weryfikacją zgłoszeń i poprawkami, aż runda nie da nowego ważnego zgłoszenia |
 | `przeglad` | `/przeglad [poziom] [cel] [--model=...] [--effort=...] [--once]` | jednorazowy `/code-review` z wyborem modelu przeglądu, tylko zgłasza |
 | `przeglad` | `/przeglad-fix [poziom] [cel] [--model=...] [--effort=...] [--once] [--bez-testow]` | jeden przegląd z wyborem modelu i od razu poprawki ważnych (bez commita) |
 | `workflow` | `/planhigh [zadanie]` | planowanie w Plan Mode z Opus High; po zatwierdzeniu planu kończy turę, wdrożenie po „działaj” na modelu sesji; tylko ręcznie |
@@ -60,6 +60,10 @@ agenta, nie zostało zweryfikowane.
 Gdy model przeglądu jest tej samej rodziny co model sesji (np. `opus` w sesji na Opusie, w tym w trybie planowania
 `opusplan`), skille wołają `/code-review` bezpośrednio, bez pośredniego Agenta; wtedy obowiązuje effort sesji
 i `--effort` jest pomijany.
+
+`/przeglad-petla --rundy=delta` robi pełny przegląd tylko w pierwszej rundzie. Kolejne rundy to tani agent (domyślnie
+Sonnet, effort medium), który sprawdza zmiany od poprzedniej rundy, powiązany kod i to, czy poprawki domykają zgłoszenia.
+Domyślnie (`--rundy=pelne`) każda runda to pełny `/code-review`.
 
 W `/przeglad-fix` i `/przeglad-petla` zgłoszenia CONFIRMED, które z opisu są drobne albo „do decyzji”, są
 klasyfikowane bez ponownego śledzenia kodu. Pełna weryfikacja zostaje dla PLAUSIBLE, dla ważnych (i tak się je czyta
