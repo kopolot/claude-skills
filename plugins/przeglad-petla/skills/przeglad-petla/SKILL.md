@@ -1,7 +1,7 @@
 ---
 name: przeglad-petla
 description: Pętla /code-review na gałęzi z poprawkami — przegląd na wybranym poziomie (domyślnie ostatnio użyty w /code-review), weryfikacja zgłoszeń w kodzie, poprawki ważnych, commit, kolejny przegląd, aż runda nie da żadnego nowego ważnego zweryfikowanego zgłoszenia. Działa w każdym repo; zasady projektu bierze z instrukcji repo i nakładki. Używaj, gdy ktoś prosi o „pętlę review”, „review do skutku”, „/przeglad-petla”.
-argument-hint: "[low|medium|high|xhigh|max] [gałąź] [--model=sonnet|opus|haiku|fable|sesja] [--poziom=sesja] [--effort=low|medium|high|xhigh|max|sesja] [--once] [--max-rund=N] [--rundy=delta|pelne] [--model-delty=sonnet|opus|haiku|fable] [--effort-delty=low|medium|high|xhigh] [--max-findings=N] [--bez-testow]"
+argument-hint: "[low|medium|high|xhigh|max] [gałąź] [--model=sonnet|opus|haiku|fable|sesja] [--poziom=sesja] [--effort=low|medium|high|xhigh|max|sesja] [--once] [--max-rund=N] [--rundy=delta|pelne] [--model-delty=sonnet|opus|haiku|fable] [--effort-delty=low|medium|high|xhigh] [--max-findings=N] [--od=SHA] [--bez-testow]"
 ---
 
 # Pętla code-review do czystej rundy
@@ -15,13 +15,16 @@ Argumenty: `$ARGUMENTS`
 - `--model=<sonnet|opus|haiku|fable>`: model, na którym działa **sam przegląd** (krok 1a). Wartość zostaje zapamiętana
   jako domyślna na kolejne uruchomienia (patrz „Model przeglądu”). `--model=sesja` kasuje zapamiętany wybór
   i wraca do modelu bieżącej sesji. Weryfikacja zgłoszeń i poprawki zawsze idą na modelu sesji,
-- `--effort=<low|medium|high|xhigh|max|sesja>`: reasoning effort agenta przeglądu (patrz „Effort przeglądu”); obowiązuje we wszystkich rundach,
+- `--effort=<low|medium|high|xhigh|max|sesja>`: reasoning effort agenta przeglądu (patrz „Effort przeglądu”); obowiązuje we wszystkich **pełnych** rundach (rundy delta mają `--effort-delty`),
 - `--max-rund=N`: limit rund, domyślnie 5,
 - `--rundy=delta|pelne`: czym są rundy 2+ (domyślnie `pelne`). `delta`: tani przegląd samych zmian od poprzedniej rundy
   (patrz „Rundy delta”),
 - `--model-delty=<sonnet|opus|haiku|fable>` (domyślnie `sonnet`) i `--effort-delty=<low|medium|high|xhigh>` (domyślnie
   `medium`): model i effort rund delta. Nigdzie ich nie zapisujesz; bez `--rundy=delta` je pomijasz,
-- `--max-findings=N`: limit zgłoszeń **pierwszej** rundy, przekazywany do `/code-review` jako `--max-findings N`.
+- `--od=<SHA>`: przeglądasz tylko zmiany gałęzi od tego commita (np. gałąź założona z innej gałęzi niż domyślna).
+  Pełne rundy wołają wtedy `/code-review` z celem `<SHA>..<gałąź>` zamiast `<gałąź>`; zgłoszenia o kodzie spoza zakresu
+  nie są ważne. SHA musi być przodkiem gałęzi (`git merge-base --is-ancestor <SHA> <gałąź>`), inaczej stop,
+- `--max-findings=N` (`N` to liczba całkowita od 1; `all`, `default` i inne wartości → stop): limit zgłoszeń **pierwszej** rundy, przekazywany do `/code-review` jako `--max-findings N`.
   Uwaga: `/code-review` zapamiętuje tę wartość globalnie, aż do `--max-findings default`; dlatego w kolejnych pełnych
   rundach jej nie powtarzasz, a w raporcie piszesz, że została zapisana,
 - `--bez-testow`: bez testów na końcu.
@@ -113,8 +116,8 @@ agent przeglądu dziedziczy go z sesji). Wspólne dla trzech skilli, osobiste, w
 ## 1. Runda (powtarzaj)
 
 **a) Przegląd.** `SHA=$(git rev-parse --short HEAD)`. W rundzie 2+ przy `--rundy=delta` zamiast reszty tego punktu
-obowiązują „Rundy delta”. W pozostałych: Argumenty przeglądu to `<poziom> <gałąź>` (poziom z „Poziomu przeglądu”), a gdy poziomu
-nie ma, samo `<gałąź>`: `/code-review` weźmie wtedy ostatnio użyty poziom. Bez `--fix`, `--comment`, `--post`.
+obowiązują „Rundy delta”. W pozostałych: Argumenty przeglądu to `<poziom> <cel>`, gdzie cel to `<gałąź>`, a przy `--od` zakres `<SHA>..<gałąź>` (poziom z „Poziomu przeglądu”), a gdy poziomu
+nie ma, sam `<cel>`: `/code-review` weźmie wtedy ostatnio użyty poziom. Bez `--fix`, `--comment`, `--post`.
 - **Brak modelu przeglądu albo model tej samej rodziny co model sesji** (nazwa z promptu systemowego, np. „Opus 5.5” → `opus`;
   oceniasz to w każdej rundzie, bo `opusplan` może zmienić model między trybami) → wywołaj Skill `code-review` z tymi
   argumentami bezpośrednio, bez Agenta (effort sesji; jeśli `effort` był ustawiony, napisz raz, że go pominięto).
@@ -131,7 +134,8 @@ nie ma, samo `<gałąź>`: `/code-review` weźmie wtedy ostatnio użyty poziom. 
 Runda 2+ przy `--rundy=delta` nie woła `/code-review`. Uruchom Agent (nowy, bez kontekstu poprzednich rund) z
 `model: "<model delty>"` i `effort: "<effort delty>"`, bez `isolation`. Także gdy to ta sama rodzina co model sesji.
 W prompcie podaj:
-- zakres: `git diff <SHA poprzedniej rundy>..HEAD` (SHA to commit przejrzany w poprzedniej rundzie, więc diff to jej poprawki),
+- ścieżkę checkoutu, w którym pracujesz, i zakres: `git -C <checkout> diff <SHA poprzedniej rundy>..<SHA tej rundy>`
+  (pierwszy to commit przejrzany w poprzedniej rundzie, więc diff to jej poprawki; nie `HEAD`, bo sesja może stać gdzie indziej),
 - zgłoszenia ważne z poprzedniej notatki: sprawdź, czy każde jest naprawdę domknięte,
 - kod powiązany: miejsca, które wołają zmienione funkcje, i funkcje, które zmieniony kod woła; szukaj regresji,
 - zasady repo i nakładki, które dotyczą zmienionych plików,
