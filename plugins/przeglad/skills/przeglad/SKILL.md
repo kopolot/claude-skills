@@ -1,7 +1,7 @@
 ---
 name: przeglad
-description: Jednorazowy przegląd kodu jak /code-review, ale z wyborem modelu, na którym działa przegląd (wybór zapamiętany jako domyślny). Tylko zgłasza błędy, niczego nie zmienia. Używaj, gdy ktoś prosi o „przegląd na opusie”, „code review innym modelem”, „/przeglad”.
-argument-hint: "[low|medium|high|xhigh|max] [sonnet|opus|haiku|fable|sesja] [cel: PR#|gałąź|ścieżka] [--once] [--comment]"
+description: "Zgłasza: low…max sonnet|opus|haiku|fable|sesja [PR#|gałąź|plik] [--once] [--comment]"
+argument-hint: "[poziom] [model] [cel] [--once] [--comment]"
 ---
 
 # Przegląd z wyborem modelu

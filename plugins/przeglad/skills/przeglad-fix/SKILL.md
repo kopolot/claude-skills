@@ -1,7 +1,7 @@
 ---
 name: przeglad-fix
-description: Jeden przegląd kodu z wyborem modelu (zapamiętywanym jako domyślny) i od razu poprawki ważnych zgłoszeń po samodzielnej weryfikacji w kodzie. Bez pętli, bez commita, bez pusha. Używaj, gdy ktoś prosi o „przegląd z poprawkami”, „review i napraw”, „/przeglad-fix”.
-argument-hint: "[low|medium|high|xhigh|max] [sonnet|opus|haiku|fable|sesja] [cel: PR#|gałąź|ścieżka] [--once] [--bez-testow]"
+description: "Poprawia: low…max sonnet|opus|haiku|fable|sesja [PR#|gałąź|plik] [--once]"
+argument-hint: "[poziom] [model] [cel] [--once] [--bez-testow]"
 ---
 
 # Przegląd z poprawkami (jedna runda)

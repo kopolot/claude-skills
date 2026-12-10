@@ -1,6 +1,6 @@
 ---
 name: planhigh
-description: Planowanie zadania z Opus High
+description: "Plan zadania na Opus High."
 model: opus
 effort: high
 disable-model-invocation: true

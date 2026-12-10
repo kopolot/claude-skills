@@ -1,7 +1,7 @@
 ---
 name: przeglad-petla
-description: Pętla /code-review na gałęzi z poprawkami — przegląd na wybranym poziomie (domyślnie ostatnio użyty w /code-review), weryfikacja zgłoszeń w kodzie, poprawki ważnych, commit, kolejny przegląd, aż runda nie da żadnego nowego ważnego zweryfikowanego zgłoszenia. Działa w każdym repo; zasady projektu bierze z instrukcji repo i nakładki. Używaj, gdy ktoś prosi o „pętlę review”, „review do skutku”, „/przeglad-petla”.
-argument-hint: "[low|medium|high|xhigh|max] [sonnet|opus|haiku|fable|sesja] [gałąź | SHA..gałąź] [delta] [--once] [--max-rund=N] [--bez-testow]"
+description: "Pętla: low…max sonnet|opus|haiku|fable|sesja [gałąź] [delta] [--once] [--max-rund=N]"
+argument-hint: "[poziom] [model] [cel] [delta] [--once] [--max-rund=N] [--bez-testow]"
 ---
 
 # Pętla code-review do czystej rundy
