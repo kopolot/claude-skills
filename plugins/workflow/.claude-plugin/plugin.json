@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "version": "1.0.2",
-  "description": "Planowanie zadania z Opus High (/planhigh)",
+  "version": "1.1.0",
+  "description": "Planowanie z Opus High (/planhigh) i wdrożenie planu, w Orce w worktree (/wdroz)",
   "author": { "name": "kopolot" }
 }

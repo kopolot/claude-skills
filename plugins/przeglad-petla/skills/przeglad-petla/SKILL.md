@@ -60,10 +60,16 @@ użyty w `/code-review` i model sesji. Dotyczą tylko przeglądu; weryfikacja i 
    albo „zostaje” nie wracają jako nowe.
 3. **Izolacja.** Według nakładki. Bez nakładki: pracujesz w bieżącym checkoucie, jeśli jest na tej gałęzi;
    inaczej zakładasz worktree obok repo (`git worktree add ../<repo>-wt/<krótka-nazwa> <gałąź>`). Nie przełączasz gałęzi
-   w checkoucie, w którym ktoś pracuje.
+   w checkoucie, w którym ktoś pracuje. Gdy działa Orca (`orca worktree current --json` daje `"ok": true`), zamiast
+   `git worktree add` użyj `orca worktree create --name <krótka-nazwa> --branch <gałąź>
+   --parent-worktree current --setup skip --json` (bez `--agent`; ścieżka w `result.worktree.path`), żeby worktree był
+   widoczny w Orce; nieudane → `git worktree add`.
 4. `git status` czysty; zmiany, których nie zrobiłeś → stop i pytaj.
 5. Sprawdź od razu, że możesz pisać do miejsca notatek. Zapis zablokowany → zbierasz treść i oddajesz ją w raporcie,
    blokady nie obchodzisz.
+6. **Status w Orce.** Gdy działa Orca, gałąź przeglądu nie jest domyślna i nie jesteś workerem Orkiestry:
+   `timeout 10 orca worktree set --worktree path:<checkout przeglądu> --workspace-status in-review --json`.
+   Błąd Orki to jedna linia w raporcie, nic więcej.
 
 ## 1. Runda (powtarzaj)
 
@@ -145,10 +151,13 @@ Wróć do a) na nowym HEAD.
    Czerwone przez poprawki z pętli → napraw, commit i jeszcze jedna runda przeglądu (przy `delta` runda delta).
 2. Zapisy po zakończeniu z nakładki (decyzje, stan tematu).
 3. Zwolnij blokady, które wziąłeś (tylko własne).
-4. Raport, krótko:
+4. Status w Orce (warunki jak w 0.6): pętla zbiegła, nic nie zostało „do decyzji” i testy nie są czerwone →
+   `--workspace-status completed`, inaczej zostaje `in-review`; w obu przypadkach dodaj `--unread`.
+5. Raport, krótko:
    - poziom i model przeglądu (oraz czy zapamiętano je właśnie teraz, czy wzięto z ustawienia; ewentualnie że rundy poszły bez Agenta), liczba rund,
      SHA i rodzaj każdej (pełna albo delta), czy pętla zbiegła,
    - commity z poprawkami, jednym zdaniem każdy,
    - **do decyzji**: każda pozycja jednym zdaniem z propozycją kierunku,
    - wynik testów albo że ich nie było,
+   - ustawiony status w Orce (jeśli był),
    - ścieżki notatek, zwolnione blokady, i że nic nie zostało wypchnięte.

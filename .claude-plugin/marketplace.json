@@ -17,7 +17,7 @@
     {
       "name": "workflow",
       "source": "./plugins/workflow",
-      "description": "Planowanie zadania z Opus High: /planhigh"
+      "description": "Planowanie z Opus High (/planhigh) i wdrożenie planu, w Orce w worktree (/wdroz)"
     }
   ]
 }
