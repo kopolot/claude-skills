@@ -7,7 +7,8 @@ Marketplace pluginów Claude Code z moimi skillami.
 | `przeglad-petla` | `/przeglad-petla [poziom] [model] [gałąź\|SHA..gałąź] [delta] [--once] [--max-rund=N] [--bez-testow]` | `/code-review` w pętli z weryfikacją zgłoszeń i poprawkami, aż runda nie da nowego ważnego zgłoszenia |
 | `przeglad` | `/przeglad [poziom] [model] [cel] [--once]` | jednorazowy `/code-review` z wyborem modelu przeglądu, tylko zgłasza |
 | `przeglad` | `/przeglad-fix [poziom] [model] [cel] [--once] [--bez-testow]` | jeden przegląd z wyborem modelu i od razu poprawki ważnych (bez commita) |
-| `workflow` | `/planhigh [zadanie]` | planowanie w Plan Mode z Opus High; po zatwierdzeniu planu kończy turę, wdrożenie po „działaj” na modelu sesji; tylko ręcznie |
+| `workflow` | `/planhigh [zadanie]` | planowanie w Plan Mode z Opus High; po zatwierdzeniu planu kończy turę, wdrożenie po `/wdroz` albo „działaj”; tylko ręcznie |
+| `workflow` | `/wdroz [plik planu]` | wdraża zatwierdzony plan; w Orce z gałęzi domyślnej zakłada worktree z agentem Sonnet; tylko ręcznie |
 
 Orkiestra (`orkiestra`) mieszka teraz w osobnym, prywatnym repo: <https://github.com/kopolot/orkiestra>.
 
@@ -31,6 +32,19 @@ Bez pluginów (krótsza nazwa, bez aktualizacji przez `/plugin`):
 git clone git@github.com:kopolot/claude-skills.git ~/src/claude-skills
 ln -s ~/src/claude-skills/plugins/przeglad-petla/skills/przeglad-petla ~/.claude/skills/przeglad-petla
 ```
+
+## Orca w ręcznym flow
+
+`/planhigh` (albo zwykły Plan Mode) → `/wdroz` → `/przeglad-petla`.
+
+| Krok | Co się dzieje w Orce |
+|---|---|
+| `/wdroz` na gałęzi domyślnej | nowy worktree pod bieżącym, nazwa z tytułu planu, agent Claude Sonnet (medium) z planem, status `in-progress` |
+| `/wdroz` na innej gałęzi (w worktree lub nie) | status `in-progress`, praca w tej sesji; automatyczna nazwa zmienia się na tytuł planu |
+| start `/przeglad-petla` poza gałęzią domyślną | `in-review` |
+| koniec pętli | `completed`, gdy zbiegła, nic nie jest „do decyzji” i testy nie są czerwone; inaczej `in-review`; oznaczenie jako nieprzeczytane |
+
+Bez Orki wszystko działa jak dotąd. Worktree usuwasz sam, w Orce.
 
 ## Nakładka projektu
 
