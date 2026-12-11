@@ -4,9 +4,9 @@ Marketplace pluginów Claude Code z moimi skillami.
 
 | Plugin | Polecenie | Co robi |
 |---|---|---|
-| `przeglad-petla` | `/przeglad-petla [low\|medium\|high\|xhigh\|max] [gałąź] [--model=sonnet\|opus\|haiku\|fable\|sesja] [--poziom=sesja] [--effort=low\|medium\|high\|xhigh\|max\|sesja] [--once] [--max-rund=N] [--rundy=delta\|pelne] [--model-delty=…] [--effort-delty=…] [--max-findings=N] [--od=SHA] [--bez-testow]` | `/code-review` w pętli z weryfikacją zgłoszeń i poprawkami, aż runda nie da nowego ważnego zgłoszenia |
-| `przeglad` | `/przeglad [poziom] [cel] [--model=...] [--effort=...] [--once]` | jednorazowy `/code-review` z wyborem modelu przeglądu, tylko zgłasza |
-| `przeglad` | `/przeglad-fix [poziom] [cel] [--model=...] [--effort=...] [--once] [--bez-testow]` | jeden przegląd z wyborem modelu i od razu poprawki ważnych (bez commita) |
+| `przeglad-petla` | `/przeglad-petla [poziom] [model] [gałąź\|SHA..gałąź] [delta] [--once] [--max-rund=N] [--bez-testow]` | `/code-review` w pętli z weryfikacją zgłoszeń i poprawkami, aż runda nie da nowego ważnego zgłoszenia |
+| `przeglad` | `/przeglad [poziom] [model] [cel] [--once]` | jednorazowy `/code-review` z wyborem modelu przeglądu, tylko zgłasza |
+| `przeglad` | `/przeglad-fix [poziom] [model] [cel] [--once] [--bez-testow]` | jeden przegląd z wyborem modelu i od razu poprawki ważnych (bez commita) |
 | `workflow` | `/planhigh [zadanie]` | planowanie w Plan Mode z Opus High; po zatwierdzeniu planu kończy turę, wdrożenie po „działaj” na modelu sesji; tylko ręcznie |
 
 Orkiestra (`orkiestra`) mieszka teraz w osobnym, prywatnym repo: <https://github.com/kopolot/orkiestra>.
@@ -38,55 +38,37 @@ Skill jest ogólny. Zasady konkretnego repo (worktree, blokady, gdzie trzymać n
 zamknięte) opisujesz w `.claude/przeglad-petla.local.md` (osobiste, dopisz do `.git/info/exclude`)
 albo `.claude/przeglad-petla.md` (wspólne, w repo). Przykład: `plugins/przeglad-petla/nakladka-przyklad.md`.
 
-## Model i poziom do przeglądu
+## Poziom i model przeglądu
 
-Działa tak samo w `/przeglad`, `/przeglad-fix` i `/przeglad-petla` (jedno wspólne ustawienie).
+Działa tak samo w `/przeglad`, `/przeglad-fix` i `/przeglad-petla` (jedno wspólne ustawienie). Argumenty są pozycyjne,
+bez `--`:
 
-`--model=opus` (albo `sonnet`, `haiku`, `fable`) uruchamia sam przegląd na wskazanym modelu, a wybór zapisuje się
-w `~/.claude/przeglad-petla/model` i obowiązuje domyślnie w kolejnych uruchomieniach, w każdym repo.
-`--model=sesja` kasuje zapamiętany wybór (przegląd wraca na model bieżącej sesji). Weryfikacja zgłoszeń i poprawki
-zawsze idą na modelu sesji.
+```text
+/przeglad high opus            # poziom high, model opus (oba zapisują się jako domyślne)
+/przeglad low sonnet --once    # tylko ten raz, nic się nie zapisuje
+/przeglad-petla medium feat/x delta --max-rund=3
+/przeglad-petla abc1234..feat/x          # tylko zmiany od abc1234
+```
 
-Poziom działa tak samo: podany `low|medium|high|xhigh` zapisuje się w `~/.claude/przeglad-petla/poziom` i obowiązuje
-domyślnie. Bez zapisanego poziomu `/code-review` bierze ostatnio użyty. `max` jest tylko na jedno uruchomienie
-(nie zapisuje się), `--poziom=sesja` kasuje zapamiętany poziom.
-
-`poziom` to zakres `/code-review` (ile zgłoszeń i finderów), a `effort` to reasoning effort agenta przeglądu
-(`effort` narzędzia Agent). Ustawiasz go `--effort=low|medium|high|xhigh` (zapisuje się w
-`~/.claude/przeglad-petla/effort`), `max` tylko jednorazowo, `--effort=sesja` kasuje zapamiętany wybór. Bez tego
-agent przeglądu dziedziczyłby effort sesji (np. `high` z `settings.json`). Czy findery code-review dziedziczą effort
-agenta, nie zostało zweryfikowane.
+- **poziom** `low|medium|high|xhigh` to zakres `/code-review` i jednocześnie reasoning effort agenta przeglądu.
+  Zapisuje się w `~/.claude/przeglad-petla/poziom`. `max` jest tylko na jedno uruchomienie (nie zapisuje się), `ultra` jest odrzucany.
+- **model** `opus|sonnet|haiku|fable` uruchamia sam przegląd na wskazanym modelu; zapisuje się w
+  `~/.claude/przeglad-petla/model`. `sesja` kasuje zapamiętany wybór (przegląd wraca na model bieżącej sesji).
+  Weryfikacja zgłoszeń i poprawki zawsze idą na modelu sesji.
+- **`--once`** działa tylko na bieżące wywołanie (w pętli: na wszystkie jej rundy) i niczego nie zapisuje ani nie kasuje.
+  `sesja --once` pomija zapisany model tylko teraz. Nie jest przekazywane do `/code-review`.
+- **`delta`** (tylko pętla): pełny przegląd tylko w pierwszej rundzie, kolejne to tani agent (Sonnet, effort medium),
+  który sprawdza zmiany od poprzedniej rundy i to, czy poprawki domykają zgłoszenia.
+- **`SHA..gałąź`** (tylko pętla) zawęża przegląd do zmian od tego commita.
+- Stara składnia (`--model=X`, `--effort=…`, `--rundy=…`, `--od=…`) nadal jest rozumiana, bo woła ją Orkiestra;
+  `--effort`, `--poziom=sesja`, `--model-delty`, `--effort-delty` i `--max-findings` są ignorowane.
 
 Gdy model przeglądu jest tej samej rodziny co model sesji (np. `opus` w sesji na Opusie, w tym w trybie planowania
-`opusplan`), skille wołają `/code-review` bezpośrednio, bez pośredniego Agenta; wtedy obowiązuje effort sesji
-i `--effort` jest pomijany.
-
-`/przeglad-petla --rundy=delta` robi pełny przegląd tylko w pierwszej rundzie. Kolejne rundy to tani agent (domyślnie
-Sonnet, effort medium), który sprawdza zmiany od poprzedniej rundy, powiązany kod i to, czy poprawki domykają zgłoszenia.
-Domyślnie (`--rundy=pelne`) każda runda to pełny `/code-review`. `--od=<SHA>` zawęża przegląd do zmian od tego commita.
+`opusplan`), skille wołają `/code-review` bezpośrednio, bez pośredniego Agenta; wtedy obowiązuje effort sesji.
 
 W `/przeglad-fix` i `/przeglad-petla` zgłoszenia CONFIRMED, które z opisu są drobne albo „do decyzji”, są
 klasyfikowane bez ponownego śledzenia kodu. Pełna weryfikacja zostaje dla PLAUSIBLE, dla ważnych (i tak się je czyta
 przed poprawką) oraz zawsze dla bezpieczeństwa, autoryzacji, danych, pieniędzy i migracji.
-
-
-## Jednorazowy model i poziom: `--once`
-
-Wszystkie trzy skille obsługują `--once`. Flaga działa **tylko podczas bieżącego wywołania** i nie zmienia
-zapisanych wyborów w `~/.claude/przeglad-petla/model`, `~/.claude/przeglad-petla/poziom` i `~/.claude/przeglad-petla/effort`.
-
-```text
-/przeglad high --once
-/przeglad-fix high --once
-/przeglad-petla high --once
-/przeglad medium --model=sonnet --once
-```
-
-- Bez `--once` zachowane jest dotychczasowe działanie: jawny model i poziom (poza `max`) zapisują się jako domyślne.
-- `--once` bez argumentów modelu i poziomu po prostu korzysta z istniejących preferencji.
-- `--model=sesja --once` i `--poziom=sesja --once` ignorują zapisane wybory tylko na tę jedną komendę — bez ich kasowania.
-- Dla `/przeglad-petla` wybór jednorazowy obowiązuje **we wszystkich rundach** uruchomionej pętli.
-- `max` pozostaje zawsze jednorazowy; `ultra` jest odrzucany. `--once` nie jest przekazywane do `/code-review`.
 
 Typowy schemat: standardowe review korzysta z zapisanego **Opus Medium**, a wyjątkowy przegląd wykonujesz
 przez `/przeglad high --once`. Kolejne zwykłe review nadal użyje Medium.
@@ -138,9 +120,9 @@ Instalator tworzy linki:
 - `~/.claude/agents/Explore.md` -> `config/agents/Explore.md`
 - `~/.claude/statusline-command.sh` -> `config/statusline-command.sh`
 
-Zastane pliki/linki są przenoszone do katalogu `~/.claude/backups/claude-skills-...` przed instalacją. Do `~/.claude/settings.json` instalator dopisuje tylko brakujący wpis `statusLine` (z kopią zapasową; istniejącego wpisu nie zmienia, wymaga `jq`) i poza tym nie modyfikuje `settings.json`, nie zmienia effort głównej sesji, `opusplan` ani konfiguracji marketplace. Ustawia tylko brakujące pliki preferencji review (`model` = `opus`, `poziom` i `effort` = `medium`); istniejące wybory pozostawia bez zmian. Uruchom go po przejrzeniu zawartości `config/` — globalne instrukcje mogą zastąpić wcześniejsze lokalne ustawienia `CLAUDE.md`.
+Zastane pliki/linki są przenoszone do katalogu `~/.claude/backups/claude-skills-...` przed instalacją. Do `~/.claude/settings.json` instalator dopisuje tylko brakujący wpis `statusLine` (z kopią zapasową; istniejącego wpisu nie zmienia, wymaga `jq`) i poza tym nie modyfikuje `settings.json`, nie zmienia effort głównej sesji, `opusplan` ani konfiguracji marketplace. Ustawia tylko brakujące pliki preferencji review (`model` = `opus`, `poziom` = `medium`); istniejące wybory pozostawia bez zmian. Uruchom go po przejrzeniu zawartości `config/` — globalne instrukcje mogą zastąpić wcześniejsze lokalne ustawienia `CLAUDE.md`.
 
-Dla krytycznego review użyj np. `/przeglad high --model=opus --effort=high --once` lub `/przeglad-petla high --model=opus --effort=high --once`. **Uwaga:** bez `--once` jawne `high` (poziom i effort) zapisuje się na przyszłość; `--once` daje jednorazowe High bez zmiany domyślnego Medium.
+Dla krytycznego review użyj np. `/przeglad high opus --once` lub `/przeglad-petla high opus --once`. **Uwaga:** bez `--once` jawne `high` zapisuje się na przyszłość; `--once` daje jednorazowe High bez zmiany domyślnego Medium.
 
 **Marketplace pozostaje niezależny:** nadal instaluj i aktualizuj skille przez `/plugin`, jak opisano wyżej. `bash install.sh` dotyczy tylko globalnych instrukcji i agenta, nie pluginów.
 
