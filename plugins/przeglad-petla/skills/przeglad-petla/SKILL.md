@@ -110,9 +110,13 @@ i istniejące zabezpieczenia; werdykt przeglądu (CONFIRMED/PLAUSIBLE) to wskaz�
 | **ważne** | potwierdzony błąd poprawności, bezpieczeństwa, utraty albo zepsucia danych, pieniędzy, awaria na realnej ścieżce, złamanie zasady repo, która wywali CI | poprawiasz w tej rundzie |
 | **do decyzji** | potwierdzone, ale naprawa zmienia zachowanie widoczne dla użytkownika, zakres zadania, uprawnienia, schemat bazy albo wymaga wyboru kierunku | **nie poprawiasz**; do raportu |
 | **drobne** | prawda, ale kosmetyka, nazewnictwo, wydajność bez realnego skutku, opinia o architekturze, brak testu przypadku bez błędu | bez zmian (wyjątek: 1–2 linie w pliku i tak zmienianym w tej rundzie) |
+| **zastane** | problem w kodzie, którego przeglądany zakres nie zmienia i którego zmiana nie czyni ani osiągalnym, ani gorszym (działa tak samo na gałęzi bazowej) | bez zmian, tylko w notatce; nie idzie do `do_decyzji` ani do raportu (wyjątek niżej) |
 | **fałszywe** | scenariusz nie zachodzi albo jest już obsłużony | bez zmian, z krótkim powodem |
 
-Najpierw odsiej zgłoszenia z rejestru odrzuconych i tematów zamkniętych (niżej), potem weryfikuj resztę.
+Zastane z konsekwencją dla bezpieczeństwa, utraty albo zepsucia danych lub pieniędzy nie są „zastane”: to **do decyzji**
+(jedno zdanie z dopiskiem „zastane”). Wątpliwość, czy zmiana pogarsza dany przypadek: klasyfikuj jak zwykle, nie jako zastane.
+
+Najpierw odsiej zgłoszenia z rejestru odrzuconych, tematów zamkniętych i wcześniej ocenione jako zastane (niżej), potem weryfikuj resztę.
 
 **Głębokość weryfikacji** (koszt, nie pomijanie):
 - werdykt PLAUSIBLE albo brak werdyktu → pełne śledzenie w kodzie, jak wyżej,
@@ -123,7 +127,7 @@ Najpierw odsiej zgłoszenia z rejestru odrzuconych i tematów zamkniętych (niż
 - wyjątek: bezpieczeństwo, autoryzacja, dane, pieniądze i migracje zawsze przechodzą pełną weryfikację.
 
 Tematy zamknięte z nakładki, z pamięci i z decyzji zapisanych w repo albo notatkach nie są ważne. Zgłoszenie z rejestru
-odrzuconych jest nowe tylko wtedy, gdy przegląd pokazuje konkretny scenariusz awarii, którego poprzednia ocena nie objęła.
+odrzuconych (także jako zastane) jest nowe tylko wtedy, gdy przegląd pokazuje konkretny scenariusz awarii, którego poprzednia ocena nie objęła.
 
 **c) Stop.**
 - Zero nowych **ważnych** → koniec pętli, krok 2.
@@ -158,6 +162,7 @@ Wróć do a) na nowym HEAD.
      SHA i rodzaj każdej (pełna albo delta), czy pętla zbiegła,
    - commity z poprawkami, jednym zdaniem każdy,
    - **do decyzji**: każda pozycja jednym zdaniem z propozycją kierunku,
+   - drobne i zastane: sama liczba każdej klasy; treść zostaje w notatkach,
    - wynik testów albo że ich nie było,
    - ustawiony status w Orce (jeśli był),
    - ścieżki notatek, zwolnione blokady, i że nic nie zostało wypchnięte.

@@ -80,7 +80,8 @@ bez `--`:
 Gdy model przeglądu jest tej samej rodziny co model sesji (np. `opus` w sesji na Opusie, w tym w trybie planowania
 `opusplan`), skille wołają `/code-review` bezpośrednio, bez pośredniego Agenta; wtedy obowiązuje effort sesji.
 
-W `/przeglad-fix` i `/przeglad-petla` zgłoszenia CONFIRMED, które z opisu są drobne albo „do decyzji”, są
+W `/przeglad-fix` i `/przeglad-petla` zgłoszenia o kodzie, którego zmiana nie dotyka i nie pogarsza („zastane”), idą tylko do
+notatki (wyjątek: bezpieczeństwo, dane, pieniądze, wtedy „do decyzji”). Zgłoszenia CONFIRMED, które z opisu są drobne albo „do decyzji”, są
 klasyfikowane bez ponownego śledzenia kodu. Pełna weryfikacja zostaje dla PLAUSIBLE, dla ważnych (i tak się je czyta
 przed poprawką) oraz zawsze dla bezpieczeństwa, autoryzacji, danych, pieniędzy i migracji.
 
