@@ -57,7 +57,10 @@ użyty w `/code-review` i model sesji. Dotyczą tylko przeglądu; weryfikacja i 
    | **ważne** | potwierdzony błąd poprawności, bezpieczeństwa, utraty/zepsucia danych, awaria na realnej ścieżce, złamana zasada repo wywalająca CI | poprawiasz |
    | **do decyzji** | potwierdzone, ale naprawa zmienia zachowanie widoczne dla użytkownika, zakres, uprawnienia, schemat bazy albo wymaga wyboru kierunku | nie poprawiasz; do raportu z propozycją |
    | **drobne** | kosmetyka, nazewnictwo, wydajność bez skutku, opinia o architekturze, brak testu przypadku bez błędu | bez zmian |
+   | **zastane** | problem w kodzie, którego przeglądany zakres nie zmienia i którego zmiana nie czyni ani osiągalnym, ani gorszym | bez zmian; w raporcie sama liczba |
    | **fałszywe** | scenariusz nie zachodzi albo jest obsłużony | bez zmian, z powodem |
+
+   Zastane z konsekwencją dla bezpieczeństwa, utraty albo zepsucia danych lub pieniędzy to **do decyzji** (z dopiskiem „zastane”).
 
 **Głębokość weryfikacji** (koszt, nie pomijanie):
 - werdykt PLAUSIBLE albo brak werdyktu → pełne śledzenie w kodzie, jak wyżej,
@@ -76,7 +79,7 @@ użyty w `/code-review` i model sesji. Dotyczą tylko przeglądu; weryfikacja i 
    - model i poziom przeglądu (zapamiętane teraz czy z ustawienia; albo że przegląd poszedł bez Agenta), cel,
    - poprawione (plik:linia, jedno zdanie co i dlaczego),
    - **do decyzji** (jedno zdanie + propozycja kierunku),
-   - drobne i fałszywe: sama liczba i powody fałszywych,
+   - drobne, zastane i fałszywe: sama liczba i powody fałszywych,
    - wynik kontroli i testów albo że ich nie było,
    - że nic nie zostało zacommitowane ani wypchnięte. Po jednej rundzie mogą wyjść nowe błędy;
      do zbiegu użyj `/przeglad-petla`.

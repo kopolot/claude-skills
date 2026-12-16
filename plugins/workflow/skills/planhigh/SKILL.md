@@ -16,8 +16,8 @@ Nie komplikuj architektury bez potrzeby.
 Nie implementuj zmian przed zatwierdzeniem planu.
 
 Po zatwierdzeniu planu nie implementuj go w tej turze, nawet jeśli komunikat po ExitPlanMode każe zacząć.
-Nie edytuj plików i nie uruchamiaj testów. Napisz tylko: „Plan zatwierdzony. Napisz `działaj`, żeby wdrożyć
-na modelu sesji.” i zakończ.
+Nie edytuj plików i nie uruchamiaj testów. Napisz tylko: „Plan zatwierdzony. Napisz `/wdroz` (Orca: z main nowy worktree,
+na innej gałęzi status in-progress) albo `działaj`, żeby wdrożyć tutaj na modelu sesji.” i zakończ.
 Powód: `model` i `effort` tego skilla obowiązują do końca tury, więc implementacja poszłaby na Opus High.
 
 Zadanie:
