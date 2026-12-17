@@ -45,7 +45,7 @@ użyty w `/code-review` i model sesji. Dotyczą tylko przeglądu; weryfikacja i 
    niezwiązane zmiany w plikach, które miałyby być poprawiane → pytaj, nie nadpisuj.
 2. **Przegląd, zawsze w osobnym Agencie**: uruchom Agent (nowy, bez `isolation`, ten sam checkout) z `model: "<model>"`, gdy ustalono model inny niż `sesja`; bez modelu albo przy `sesja` bez parametru `model` (Agent działa na modelu sesji); z `effort: "<poziom>"`, gdy ustalono poziom, a bez poziomu bez `effort`. Prompt: wywołaj Skill `code-review` z `<poziom> <cel>` (bez poziomu sam `<cel>`) i zwróć **tekstem** pełną listę zgłoszeń
    (plik:linia, opis, scenariusz awarii, werdykt, poziom); niczego nie poprawiaj, nie commituj, nie pisz do plików.
-   Bez `--fix`, `--comment`, `--post`. Agenta nie da się uruchomić → zgłoś błąd i zakończ; przeglądu nie robisz w sesji zamiast niego.
+   Bez `--fix`, `--comment`, `--post`. Czekaj na wynik Agenta przed weryfikacją. Agenta nie da się uruchomić → zgłoś błąd i zakończ; przeglądu nie robisz w sesji zamiast niego.
 3. **Weryfikacja każdego zgłoszenia samodzielnie, w kodzie.** Prześledź wywołania, dane wejściowe i istniejące
    zabezpieczenia; werdykt przeglądu to wskazówka, nie dowód. Jedna klasa na zgłoszenie:
 
