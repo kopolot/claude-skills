@@ -86,7 +86,7 @@ nie ma, sam `<cel>`: `/code-review` weźmie wtedy ostatnio użyty poziom. Bez `-
 ### Rundy delta
 
 Runda 2+ przy `delta` nie woła `/code-review`. Uruchom Agent (nowy, bez kontekstu poprzednich rund) z
-`model: "sonnet"` i `effort: "medium"` (stałe), bez `isolation`. Gdy Agenta nie da się uruchomić → błąd, bez rundy w sesji (pętla nie zbiegła, krok 2). Prompt zawiera `git -C <checkout> diff ...`; Agent zwraca też listę przejrzanych plików, a wynik bez niej albo z błędem to przegląd NIEUDANY, nie czysty.
+`model: "sonnet"` i `effort: "medium"` (stałe), bez `isolation`. Gdy Agenta nie da się uruchomić → błąd, bez rundy w sesji (pętla nie zbiegła, krok 2). Prompt zawiera `git -C <checkout> diff ...`; Agent zwraca też listę przejrzanych plików, a wynik bez niej, bez odczytanego diffu albo z błędem to przegląd NIEUDANY, nie czysty.
 W prompcie podaj:
 - ścieżkę checkoutu, w którym pracujesz, i zakres: `git -C <checkout> diff <SHA poprzedniej rundy>..<SHA tej rundy>`
   (pierwszy to commit przejrzany w poprzedniej rundzie, więc diff to jej poprawki; nie `HEAD`, bo sesja może stać gdzie indziej),
@@ -127,7 +127,7 @@ odrzuconych (także jako zastane) jest nowe tylko wtedy, gdy przegląd pokazuje 
 
 **c) Stop.**
 - Zero nowych **ważnych** w przeglądzie udanym (z listą przejrzanych plików) → koniec pętli, krok 2.
-- Przegląd nieudany (błąd Agenta, brak diffu albo listy plików) → pętla nie zbiegła: krok 2 (blokady, testy, raport); status zostaje in-review; w raporcie, że przegląd się nie udał.
+- Przegląd nieudany (błąd Agenta, diff nieodczytany albo brak listy plików; pusta lista dla pustego zakresu to przegląd czysty) → pętla nie zbiegła: krok 2 (blokady, testy, raport); status zostaje in-review; w raporcie, że przegląd się nie udał.
 - Osiągnięty `--max-rund` → koniec; w raporcie, że pętla nie zbiegła, i co zostało.
 - To samo zgłoszenie wraca jako ważne po dwóch poprawkach → stop i opisz, czemu poprawka nie domyka sprawy.
 
