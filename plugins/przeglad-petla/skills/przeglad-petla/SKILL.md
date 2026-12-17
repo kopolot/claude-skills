@@ -74,23 +74,19 @@ użyty w `/code-review` i model sesji. Dotyczą tylko przeglądu; weryfikacja i 
 ## 1. Runda (powtarzaj)
 
 **a) Przegląd.** `SHA=$(git rev-parse --short HEAD)`. W rundzie 2+ przy `delta` zamiast reszty tego punktu
-obowiązują „Rundy delta”. W pozostałych: Argumenty przeglądu to `<poziom> <cel>`, gdzie cel to `<gałąź>` albo zakres `<SHA>..<gałąź>` (poziom z „Poziomu przeglądu”), a gdy poziomu
+obowiązują „Rundy delta”. W pozostałych (pełnych): argumenty przeglądu to `<poziom> <cel>`, gdzie cel to `<gałąź>` albo zakres `<SHA>..<gałąź>` (poziom z „Poziomu przeglądu”), a gdy poziomu
 nie ma, sam `<cel>`: `/code-review` weźmie wtedy ostatnio użyty poziom. Bez `--fix`, `--comment`, `--post`.
-- **Brak modelu przeglądu albo model tej samej rodziny co model sesji** (nazwa z promptu systemowego, np. „Opus 5.5” → `opus`;
-  oceniasz to w każdej rundzie, bo `opusplan` może zmienić model między trybami) → wywołaj Skill `code-review` z tymi
-  argumentami bezpośrednio, bez Agenta (effort sesji).
-- **Inny model przeglądu** → uruchom Agent z `model: "<model przeglądu>"` i, gdy ustalono poziom, `effort: "<poziom>"` (bez `isolation`; subagent pracuje w tym samym
-  checkoucie). Prompt: wywołaj Skill `code-review` z argumentami `<...>` i w odpowiedzi zwróć **tekstem** pełną listę
-  zgłoszeń (plik:linia, opis, scenariusz awarii, werdykt, poziom `level`), niczego nie poprawiaj, nie commituj
-  i nie pisz do plików. Weryfikacja i poprawki dalej robisz sam, na modelu sesji.
+- **Każda pełna runda to nowy Agent, bez kontekstu poprzednich rund**: uruchom Agent (nowy, bez `isolation`, ten sam checkout) z `model: "<model>"`, gdy ustalono model inny niż `sesja`; bez modelu albo przy `sesja` bez parametru `model` (Agent działa na modelu sesji); z `effort: "<poziom>"`, gdy ustalono poziom, a bez poziomu bez `effort`. Prompt podaje checkout i argumenty przeglądu `<...>` jako jedyny kontekst o kodzie: bez opinii autora o kodzie i bez wcześniejszych zgłoszeń. Agent wywołuje Skill `code-review` z tymi argumentami i zwraca **tekstem** pełną listę
+  zgłoszeń (plik:linia, opis, scenariusz awarii, werdykt, poziom `level`), niczego nie poprawia, nie commituje
+  i nie pisze do plików. Czekaj na wynik Agenta (powiadomienie o zakończeniu) przed weryfikacją; zgłoszeń nie zgadujesz. Weryfikacja i poprawki dalej robisz sam, na modelu sesji. Agenta nie da się uruchomić → zgłoś błąd i zakończ; przeglądu nie robisz w sesji zamiast niego.
 - Poziom faktycznie użyty w rundzie odczytaj z wyniku przeglądu (pole `level` zgłoszeń) i użyj go w notatce i raporcie.
   Wszystkie rundy idą na tym samym poziomie; gdy poziomu nie podano, a pierwsza runda go ujawniła, kolejne wołaj
-  już z nim wprost (subagent nie musi znać ostatnio użytego poziomu sesji).
+  już z nim wprost (Agent nie musi znać ostatnio użytego poziomu sesji).
 
 ### Rundy delta
 
 Runda 2+ przy `delta` nie woła `/code-review`. Uruchom Agent (nowy, bez kontekstu poprzednich rund) z
-`model: "sonnet"` i `effort: "medium"` (stałe), bez `isolation`. Także gdy to ta sama rodzina co model sesji.
+`model: "sonnet"` i `effort: "medium"` (stałe), bez `isolation`. Gdy Agenta nie da się uruchomić → błąd, bez rundy w sesji.
 W prompcie podaj:
 - ścieżkę checkoutu, w którym pracujesz, i zakres: `git -C <checkout> diff <SHA poprzedniej rundy>..<SHA tej rundy>`
   (pierwszy to commit przejrzany w poprzedniej rundzie, więc diff to jej poprawki; nie `HEAD`, bo sesja może stać gdzie indziej),
@@ -158,7 +154,7 @@ Wróć do a) na nowym HEAD.
 4. Status w Orce (warunki jak w 0.6): pętla zbiegła, nic nie zostało „do decyzji” i testy nie są czerwone →
    `--workspace-status completed`, inaczej zostaje `in-review`; w obu przypadkach dodaj `--unread`.
 5. Raport, krótko:
-   - poziom i model przeglądu (oraz czy zapamiętano je właśnie teraz, czy wzięto z ustawienia; ewentualnie że rundy poszły bez Agenta), liczba rund,
+   - poziom i model przeglądu (oraz czy zapamiętano je właśnie teraz, czy wzięto z ustawienia; model sesji, gdy nie podano modelu), liczba rund,
      SHA i rodzaj każdej (pełna albo delta), czy pętla zbiegła,
    - commity z poprawkami, jednym zdaniem każdy,
    - **do decyzji**: każda pozycja jednym zdaniem z propozycją kierunku,

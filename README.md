@@ -67,7 +67,7 @@ bez `--`:
 - **poziom** `low|medium|high|xhigh` to zakres `/code-review` i jednocześnie reasoning effort agenta przeglądu.
   Zapisuje się w `~/.claude/przeglad-petla/poziom`. `max` jest tylko na jedno uruchomienie (nie zapisuje się), `ultra` jest odrzucany.
 - **model** `opus|sonnet|haiku|fable` uruchamia sam przegląd na wskazanym modelu; zapisuje się w
-  `~/.claude/przeglad-petla/model`. `sesja` kasuje zapamiętany wybór (przegląd wraca na model bieżącej sesji).
+  `~/.claude/przeglad-petla/model`. `sesja` kasuje zapamiętany wybór (Agent przeglądu wraca na model bieżącej sesji).
   Weryfikacja zgłoszeń i poprawki zawsze idą na modelu sesji.
 - **`--once`** działa tylko na bieżące wywołanie (w pętli: na wszystkie jej rundy) i niczego nie zapisuje ani nie kasuje.
   `sesja --once` pomija zapisany model tylko teraz. Nie jest przekazywane do `/code-review`.
@@ -77,8 +77,9 @@ bez `--`:
 - Stara składnia (`--model=X`, `--effort=…`, `--rundy=…`, `--od=…`) nadal jest rozumiana, bo woła ją Orkiestra;
   `--effort`, `--poziom=sesja`, `--model-delty`, `--effort-delty` i `--max-findings` są ignorowane.
 
-Gdy model przeglądu jest tej samej rodziny co model sesji (np. `opus` w sesji na Opusie, w tym w trybie planowania
-`opusplan`), skille wołają `/code-review` bezpośrednio, bez pośredniego Agenta; wtedy obowiązuje effort sesji.
+Przegląd zawsze idzie w nowym Agencie (bez `isolation`, ten sam checkout), który woła `/code-review` i zwraca zgłoszenia tekstem; w pętli
+każda pełna runda to osobny Agent bez kontekstu poprzednich. Bez zapisanego modelu albo przy `sesja` Agent działa na modelu sesji,
+bez poziomu bez `effort`. Gdy Agenta nie da się uruchomić, skill zgłasza błąd i nie robi przeglądu w sesji.
 
 W `/przeglad-fix` i `/przeglad-petla` zgłoszenia o kodzie, którego zmiana nie dotyka i nie pogarsza („zastane”), idą tylko do
 notatki (wyjątek: bezpieczeństwo, dane, pieniądze, wtedy „do decyzji”). Zgłoszenia CONFIRMED, które z opisu są drobne albo „do decyzji”, są
