@@ -76,9 +76,9 @@ użyty w `/code-review` i model sesji. Dotyczą tylko przeglądu; weryfikacja i 
 **a) Przegląd.** `SHA=$(git rev-parse --short HEAD)`. W rundzie 2+ przy `delta` zamiast reszty tego punktu
 obowiązują „Rundy delta”. W pozostałych (pełnych): argumenty przeglądu to `<poziom> <cel>`, gdzie cel to `<gałąź>` albo zakres `<SHA>..<gałąź>` (poziom z „Poziomu przeglądu”), a gdy poziomu
 nie ma, sam `<cel>`: `/code-review` weźmie wtedy ostatnio użyty poziom. Bez `--fix`, `--comment`, `--post`.
-- **Każda pełna runda to nowy Agent, bez kontekstu poprzednich rund**: uruchom Agent (nowy, bez `isolation`, ten sam checkout) z `model: "<model>"`, gdy ustalono model inny niż `sesja`; bez modelu albo przy `sesja` bez parametru `model` (Agent działa na modelu sesji); z `effort: "<poziom>"`, gdy ustalono poziom, a bez poziomu bez `effort`. Prompt podaje checkout i argumenty przeglądu `<...>` jako jedyny kontekst o kodzie: bez opinii autora o kodzie i bez wcześniejszych zgłoszeń. Agent wywołuje Skill `code-review` z tymi argumentami i zwraca **tekstem** pełną listę
+- **Każda pełna runda to nowy Agent, bez kontekstu poprzednich rund**: uruchom Agent (nowy, bez `isolation`, ten sam checkout) z `model: "<model>"`, gdy ustalono model inny niż `sesja`; bez modelu albo przy `sesja` bez parametru `model` (Agent działa na modelu sesji); z `effort: "<poziom>"`, gdy ustalono poziom, a bez poziomu bez `effort`. Prompt podaje checkout i argumenty przeglądu `<...>` jako jedyny kontekst o kodzie: bez opinii autora o kodzie i bez wcześniejszych zgłoszeń. Agent wywołuje Skill `code-review` z tymi argumentami i zwraca **tekstem** najpierw przejrzane pliki, potem pełną listę
   zgłoszeń (plik:linia, opis, scenariusz awarii, werdykt, poziom `level`), niczego nie poprawia, nie commituje
-  i nie pisze do plików. Czekaj na wynik Agenta (powiadomienie o zakończeniu) przed weryfikacją; zgłoszeń nie zgadujesz. Weryfikacja i poprawki dalej robisz sam, na modelu sesji. Agenta nie da się uruchomić → zgłoś błąd i zakończ; przeglądu nie robisz w sesji zamiast niego.
+  i nie pisze do plików. Czekaj na wynik Agenta (powiadomienie o zakończeniu) przed weryfikacją; zgłoszeń nie zgadujesz. Gdy checkout różni się od katalogu sesji, dopisz jego ścieżkę do argumentów Skilla z nakazem, by wszystkie polecenia git szły przez `git -C <checkout>` (`/code-review` w Agencie startuje w katalogu sesji; sama ścieżka w prompcie nie wystarcza). Agent ma podać listę przejrzanych plików; wynik bez niej, bez odczytanego diffu albo z błędem Agenta to przegląd NIEUDANY, nie czysty (nie traktuj go jako zero zgłoszeń). Weryfikacja i poprawki dalej robisz sam, na modelu sesji. Agenta nie da się uruchomić → zgłoś błąd; przeglądu nie robisz w sesji zamiast niego. Runda 1: zakończ. Runda 2+: nieudany przegląd to pętla, która nie zbiegła, więc idź do kroku 2 (por. „c) Stop”).
 - Poziom faktycznie użyty w rundzie odczytaj z wyniku przeglądu (pole `level` zgłoszeń) i użyj go w notatce i raporcie.
   Wszystkie rundy idą na tym samym poziomie; gdy poziomu nie podano, a pierwsza runda go ujawniła, kolejne wołaj
   już z nim wprost (Agent nie musi znać ostatnio użytego poziomu sesji).
@@ -86,14 +86,14 @@ nie ma, sam `<cel>`: `/code-review` weźmie wtedy ostatnio użyty poziom. Bez `-
 ### Rundy delta
 
 Runda 2+ przy `delta` nie woła `/code-review`. Uruchom Agent (nowy, bez kontekstu poprzednich rund) z
-`model: "sonnet"` i `effort: "medium"` (stałe), bez `isolation`. Gdy Agenta nie da się uruchomić → błąd, bez rundy w sesji.
+`model: "sonnet"` i `effort: "medium"` (stałe), bez `isolation`. Gdy Agenta nie da się uruchomić → błąd, bez rundy w sesji (runda 2+: pętla nie zbiegła, krok 2). Gdy checkout różni się od katalogu sesji, dopisz jego ścieżkę do argumentów Skilla z nakazem, by wszystkie polecenia git szły przez `git -C <checkout>` (`/code-review` w Agencie startuje w katalogu sesji; sama ścieżka w prompcie nie wystarcza). Agent ma podać listę przejrzanych plików; wynik bez niej, bez odczytanego diffu albo z błędem Agenta to przegląd NIEUDANY, nie czysty (nie traktuj go jako zero zgłoszeń). 
 W prompcie podaj:
 - ścieżkę checkoutu, w którym pracujesz, i zakres: `git -C <checkout> diff <SHA poprzedniej rundy>..<SHA tej rundy>`
   (pierwszy to commit przejrzany w poprzedniej rundzie, więc diff to jej poprawki; nie `HEAD`, bo sesja może stać gdzie indziej),
 - zgłoszenia ważne z poprzedniej notatki: sprawdź, czy każde jest naprawdę domknięte,
 - kod powiązany: miejsca, które wołają zmienione funkcje, i funkcje, które zmieniony kod woła; szukaj regresji,
 - zasady repo i nakładki, które dotyczą zmienionych plików,
-- wynik **tekstem**: lista zgłoszeń (plik:linia, opis, scenariusz awarii, werdykt CONFIRMED/PLAUSIBLE); niczego nie
+- wynik **tekstem**: najpierw przejrzane pliki, potem lista zgłoszeń (plik:linia, opis, scenariusz awarii, werdykt CONFIRMED/PLAUSIBLE); niczego nie
   poprawia, nie commituje i nie pisze do plików.
 
 Weryfikacja, klasy, stop i poprawki (b–e) są takie same jak po pełnym przeglądzie.
@@ -126,7 +126,8 @@ Tematy zamknięte z nakładki, z pamięci i z decyzji zapisanych w repo albo not
 odrzuconych (także jako zastane) jest nowe tylko wtedy, gdy przegląd pokazuje konkretny scenariusz awarii, którego poprzednia ocena nie objęła.
 
 **c) Stop.**
-- Zero nowych **ważnych** → koniec pętli, krok 2.
+- Zero nowych **ważnych** w przeglądzie udanym (z listą przejrzanych plików) → koniec pętli, krok 2.
+- Przegląd nieudany (błąd Agenta, brak diffu albo listy plików) → pętla nie zbiegła: krok 2 (blokady, testy, raport); status zostaje in-review; w raporcie, że przegląd się nie udał.
 - Osiągnięty `--max-rund` → koniec; w raporcie, że pętla nie zbiegła, i co zostało.
 - To samo zgłoszenie wraca jako ważne po dwóch poprawkach → stop i opisz, czemu poprawka nie domyka sprawy.
 

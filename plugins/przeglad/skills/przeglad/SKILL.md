@@ -39,10 +39,10 @@ użyty w `/code-review` i model sesji. Dotyczą tylko przeglądu; weryfikacja i 
 ## Działanie
 
 1. Ustal poziom i model przeglądu (wyżej).
-2. **Zawsze w osobnym Agencie**: uruchom Agent (nowy, bez `isolation`, ten sam checkout) z `model: "<model>"`, gdy ustalono model inny niż `sesja`; bez modelu albo przy `sesja` bez parametru `model` (Agent działa na modelu sesji); z `effort: "<poziom>"`, gdy ustalono poziom, a bez poziomu bez `effort`. Prompt: wywołaj Skill
-   `code-review` z argumentami `<poziom> <cel> <przekazane flagi>` i zwróć **tekstem** pełną listę zgłoszeń (plik:linia, opis, scenariusz awarii,
+2. **Zawsze w osobnym Agencie**: uruchom Agent (nowy, bez `isolation`, ten sam checkout) z `model: "<model>"`, gdy ustalono model inny niż `sesja`; bez modelu albo przy `sesja` bez parametru `model` (Agent działa na modelu sesji); z `effort: "<poziom>"`, gdy ustalono poziom, a bez poziomu bez `effort`. Prompt: bez opinii autora o kodzie i bez wcześniejszych zgłoszeń; wywołaj Skill
+   `code-review` z argumentami `<poziom> <cel> <przekazane flagi>` i zwróć **tekstem** najpierw przejrzane pliki, potem pełną listę zgłoszeń (plik:linia, opis, scenariusz awarii,
    werdykt, poziom); niczego nie poprawiaj, nie commituj, nie pisz do plików. Jeśli przekazano `--comment`, Agent
-   publikuje komentarze sam, bo to część przeglądu. Czekaj na wynik Agenta przed odpowiedzią. Agenta nie da się uruchomić → zgłoś błąd i zakończ; przeglądu nie robisz w sesji zamiast niego.
+   publikuje komentarze sam, bo to część przeglądu. Czekaj na wynik Agenta przed odpowiedzią. Gdy checkout różni się od katalogu sesji, dopisz jego ścieżkę do argumentów Skilla z nakazem, by wszystkie polecenia git szły przez `git -C <checkout>` (`/code-review` w Agencie startuje w katalogu sesji; sama ścieżka w prompcie nie wystarcza). Agent ma podać listę przejrzanych plików; wynik bez niej, bez odczytanego diffu albo z błędem Agenta to przegląd NIEUDANY, nie czysty (nie traktuj go jako zero zgłoszeń). Agenta nie da się uruchomić → zgłoś błąd i zakończ; przeglądu nie robisz w sesji zamiast niego.
 3. Odpowiedź: model i poziom przeglądu (model sesji, gdy nie podano modelu), cel, zgłoszenia od najpoważniejszego (plik:linia, opis, scenariusz).
    Zgłoszeń z Agenta nie weryfikujesz i nie przerabiasz, to surowy wynik przeglądu przeglądu.
    Jeśli użytkownik chce poprawek, wskaż `/przeglad-fix`.
