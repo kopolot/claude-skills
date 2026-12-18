@@ -43,12 +43,9 @@ użyty w `/code-review` i model sesji. Dotyczą tylko przeglądu; weryfikacja i 
 
 1. **Start.** Przeczytaj instrukcje repo (`CLAUDE.md`, `AGENTS.md`, `CLAUDE.local.md`, jeśli są). `git status`: cudze,
    niezwiązane zmiany w plikach, które miałyby być poprawiane → pytaj, nie nadpisuj.
-2. **Przegląd.** Poziom ustalony wyżej, jeśli jest, przekaż wprost. Bez modelu albo przy modelu tej samej rodziny co model sesji
-   (nazwa z promptu systemowego, np. „Opus 5.5” → `opus`): Skill `code-review` z `<poziom> <cel>` bezpośrednio, bez Agenta
-   (effort sesji). Z innym modelem: Agent z
-   `model: "<model>"` i, gdy ustalono poziom, `effort: "<poziom>"` (bez `isolation`), prompt: wywołaj Skill `code-review` z `<poziom> <cel>` i zwróć **tekstem** pełną listę zgłoszeń
+2. **Przegląd, zawsze w osobnym Agencie**: uruchom Agent (nowy, bez `isolation`, ten sam checkout) z `model: "<model>"`, gdy ustalono model inny niż `sesja`; bez modelu albo przy `sesja` bez parametru `model` (Agent działa na modelu sesji); z `effort: "<poziom>"`, gdy ustalono poziom, a bez poziomu bez `effort`. Prompt: bez opinii autora o kodzie i bez wcześniejszych zgłoszeń; wywołaj Skill `code-review` z `<poziom> <cel>` (bez poziomu sam `<cel>`) i zwróć **tekstem** najpierw przejrzane pliki, potem pełną listę zgłoszeń
    (plik:linia, opis, scenariusz awarii, werdykt, poziom); niczego nie poprawiaj, nie commituj, nie pisz do plików.
-   Bez `--fix`, `--comment`, `--post`.
+   Bez `--fix`, `--comment`, `--post`. Czekaj na wynik Agenta przed weryfikacją. Gdy checkout różni się od katalogu sesji, dopisz jego ścieżkę do argumentów Skilla z nakazem, by wszystkie polecenia git szły przez `git -C <checkout>` (`/code-review` w Agencie startuje w katalogu sesji; sama ścieżka w prompcie nie wystarcza). Agent sam dopisuje listę plików, które faktycznie przejrzał w zakresie przeglądu (dokładnie tym, który przekazano Skillowi; pusta lista to czysty przegląd pustego zakresu, brak listy to błąd), nawet gdy Skill zwraca samą tablicę zgłoszeń; wynik bez niej, bez odczytanego diffu (dla celu będącego plikiem: bez odczytanego pliku) albo z błędem Agenta to przegląd NIEUDANY, nie czysty (nie traktuj go jako zero zgłoszeń). Przegląd NIEUDANY: stop przed weryfikacją i poprawkami, w odpowiedzi napisz, że przegląd się nie udał, i podaj powód (nie raportuj 0 poprawionych jak przy czystym). Agenta nie da się uruchomić → zgłoś błąd i zakończ; przeglądu nie robisz w sesji zamiast niego.
 3. **Weryfikacja każdego zgłoszenia samodzielnie, w kodzie.** Prześledź wywołania, dane wejściowe i istniejące
    zabezpieczenia; werdykt przeglądu to wskazówka, nie dowód. Jedna klasa na zgłoszenie:
 
@@ -76,7 +73,7 @@ użyty w `/code-review` i model sesji. Dotyczą tylko przeglądu; weryfikacja i 
    Czerwone przez twoją poprawkę → napraw; nie da się → cofnij tę poprawkę i opisz w raporcie.
 5. **Bez commita i pusha.** Zmiany zostają w working tree do przejrzenia (`git diff`).
 6. **Raport**, krótko:
-   - model i poziom przeglądu (zapamiętane teraz czy z ustawienia; albo że przegląd poszedł bez Agenta), cel,
+   - model i poziom przeglądu (zapamiętane teraz czy z ustawienia; model sesji, gdy nie podano modelu), cel,
    - poprawione (plik:linia, jedno zdanie co i dlaczego),
    - **do decyzji** (jedno zdanie + propozycja kierunku),
    - drobne, zastane i fałszywe: sama liczba i powody fałszywych,
